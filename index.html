@@ -123,7 +123,7 @@ button.reset{font:inherit;border:1px solid var(--rule);background:var(--sheet);c
 
 /* 표 */
 .tablewrap{overflow-x:auto;border:1px solid var(--rule)}
-table{border-collapse:collapse;width:100%;min-width:1400px;font-size:13.8pt}
+table{border-collapse:collapse;width:100%;min-width:1560px;font-size:13.8pt}
 th,td{padding:7px 9px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule-2)}
 thead th{font-weight:600;color:var(--ink-2);background:var(--paper);border-bottom:1px solid var(--rule);white-space:nowrap;position:sticky;top:0;z-index:1}
 td.r,th.r{text-align:right}
@@ -133,7 +133,8 @@ tr.grp td span{font-weight:400;color:var(--ink-2);margin-left:8px}
 tr.star td:first-child{box-shadow:inset 4px 0 0 var(--c)}
 tr.gone td{opacity:.55;text-decoration:line-through}
 tr.gone td .chips{text-decoration:none}
-td img{width:88px;height:66px;object-fit:cover;display:block;background:var(--neu-bg);border:1px solid var(--rule-2)}
+td img{width:240px;height:180px;object-fit:cover;display:block;background:var(--neu-bg);border:1px solid var(--rule-2)}
+td.c-photo{padding-right:4px}
 a{color:inherit;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
 a:hover{text-decoration-color:currentColor}
 .links{display:flex;flex-direction:column;gap:2px;white-space:nowrap}
@@ -200,8 +201,9 @@ footer{color:var(--ink-2);border-top:1px solid var(--rule);padding-top:12px;font
   table{min-width:0;font-size:13.2pt;display:block}
   thead{display:none}
   tbody{display:block}
-  tbody tr{display:block;position:relative;padding:10px 0 10px 104px;min-height:92px;border-bottom:1px solid var(--rule)}
-  tbody tr.star{box-shadow:inset 4px 0 0 var(--c);padding-left:108px}
+  tbody tr{display:block;position:relative;padding:10px 0 10px 0;border-bottom:1px solid var(--rule)}
+  tbody tr::after{content:"";display:block;clear:both}
+  tbody tr.star{box-shadow:inset 4px 0 0 var(--c);padding-left:6px}
   tbody tr.star td:first-child{box-shadow:none}
   tbody tr.grp,tbody tr.more{padding:0;min-height:0}
   tbody tr.grp td{display:block;padding:8px 10px;border-left:5px solid var(--c)}
@@ -209,9 +211,9 @@ footer{color:var(--ink-2);border-top:1px solid var(--rule);padding-top:12px;font
   tbody tr.more td{display:block;padding:6px}
   tbody tr.more button{width:100%}
   td,td.nw{display:inline;border:none;padding:0;white-space:normal;overflow-wrap:anywhere}
-  td.c-photo{position:absolute;left:0;top:10px;display:block}
-  tr.star td.c-photo{left:4px}
-  td img{width:96px;height:72px}
+  td.c-photo{float:left;display:block;width:46%;max-width:300px;margin:0 12px 6px 0;padding:0}
+  td.c-photo a{display:block}
+  td img{width:100%;height:auto;aspect-ratio:4/3}
   td.rank{display:inline-block;width:auto;min-width:1.6em;padding:0 6px;background:var(--sel-bg);margin-right:4px}
   td.c-id{display:block;font-size:13.8pt}
   td.c-id .sub{display:inline;margin-left:6px}
