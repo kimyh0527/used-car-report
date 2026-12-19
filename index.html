@@ -123,27 +123,34 @@ button.reset{font:inherit;border:1px solid var(--rule);background:var(--sheet);c
 
 /* 표 */
 .tablewrap{overflow-x:auto;border:1px solid var(--rule)}
-table{border-collapse:collapse;width:100%;min-width:1560px;font-size:13.8pt}
-th,td{padding:7px 9px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule-2)}
-thead th{font-weight:600;color:var(--ink-2);background:var(--paper);border-bottom:1px solid var(--rule);white-space:nowrap;position:sticky;top:0;z-index:1}
+/* 칼럼 폭을 비율로 고정해 창 폭이 좁아도 가로 스크롤 없이 칸이 세로로 늘어난다 */
+table{border-collapse:collapse;width:100%;min-width:0;table-layout:fixed;font-size:13.8pt}
+col.w-photo{width:12%} col.w-id{width:10%} col.w-spec{width:11%} col.w-km{width:8%} col.w-price{width:7%} col.w-cost{width:7%} col.w-score{width:5%} col.w-chips{width:15%} col.w-region{width:6%} col.w-links{width:8%} col.w-note{width:11%}
+table.rec col.w-rank{width:4%} table.rec col.w-chips{width:13%} table.rec col.w-note{width:9%}
+th,td{padding:7px 6px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule-2);word-break:keep-all;overflow-wrap:anywhere}
+thead th{font-weight:600;color:var(--ink-2);background:var(--paper);border-bottom:1px solid var(--rule);white-space:normal;overflow-wrap:normal;vertical-align:bottom;position:sticky;top:0;z-index:1}
 td.r,th.r{text-align:right}
-td.nw{white-space:nowrap}
+/* 가로 스크롤 없이 한 화면에 들어가도록 모든 칸은 줄바꿈을 허용하고, 숫자 덩어리만 끊기지 않게 한다 */
+td.nw{white-space:normal;overflow-wrap:anywhere}
+td.c-spec .num,td.c-id a,td.c-km,td.c-price,td.c-cost,td.c-score{white-space:nowrap} /* 숫자는 중간에서 끊지 않는다 */
+td.c-km,td.c-price,td.c-cost{padding-left:3px;padding-right:4px}
 tr.grp td{background:var(--paper);font-weight:700;border-top:1px solid var(--rule);border-left:5px solid var(--c)}
 tr.grp td span{font-weight:400;color:var(--ink-2);margin-left:8px}
 tr.star td:first-child{box-shadow:inset 4px 0 0 var(--c)}
 tr.gone td{opacity:.55;text-decoration:line-through}
 tr.gone td .chips{text-decoration:none}
-td img{width:240px;height:180px;object-fit:cover;display:block;background:var(--neu-bg);border:1px solid var(--rule-2)}
+td img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--neu-bg);border:1px solid var(--rule-2)}
 td.c-photo{padding-right:4px}
 a{color:inherit;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
 a:hover{text-decoration-color:currentColor}
-.links{display:flex;flex-direction:column;gap:2px;white-space:nowrap}
+.links{display:flex;flex-direction:column;gap:2px;white-space:normal}
+.links a{white-space:normal}
 .lk{color:var(--ink-2)} .lk.main{color:var(--sor);font-weight:600}
 .sub{color:var(--ink-2);display:block;font-size:12.6pt}
 .score{display:inline-block;min-width:3.2em;text-align:center;padding:1px 6px;font-family:var(--f-num);font-weight:600;cursor:help}
 .s-hi{background:var(--ok-bg);color:var(--ok)} .s-mid{background:var(--neu-bg);color:var(--ink)} .s-lo{background:var(--warn-bg);color:var(--warn)}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
-.chip{padding:1px 7px;white-space:nowrap;background:var(--neu-bg);font-size:12.6pt}
+.chip{padding:1px 7px;white-space:normal;background:var(--neu-bg);font-size:12.6pt}
 .chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.bad{background:var(--bad-bg);color:var(--bad);font-weight:600} .chip.new{background:var(--new-bg);color:var(--new);font-weight:600}
 .chip.opt{background:transparent;border:1px solid var(--rule-2);color:var(--ink-2)}
 .chip.src{background:transparent;border:1.5px solid var(--sc);color:var(--sc);font-weight:600}
@@ -166,7 +173,7 @@ footer{color:var(--ink-2);border-top:1px solid var(--rule);padding-top:12px;font
 @media (max-width:900px){.models,.reccards{grid-template-columns:1fr}.mid{grid-template-columns:1fr}.frow,.fgroup .frow{grid-template-columns:1fr}.frow>.fkey{border-right:none;border-bottom:1px solid var(--rule-2)}}
 
 /* ── 스마트폰: 표를 카드로, 여백·글자 축소 ── */
-@media (max-width:760px){
+@media (max-width:900px){ /* 이 폭 아래에서는 칼럼 대신 매물별 카드로 */
   :root{--t12:13.2pt}
   body{padding:8px 6px 24px}
   .sheet{padding:14px 10px 20px;gap:18px;border-left:none;border-right:none}
@@ -291,6 +298,7 @@ footer{color:var(--ink-2);border-top:1px solid var(--rule);padding-top:12px;font
     <h2 id="h-table">매물 목록 (차종 안에서 정렬 기준 순 · 기본 25대씩 · 연식·주행·판매가·점수 머리글을 누르면 정렬이 바뀝니다)</h2>
     <div class="tablewrap">
       <table>
+        <colgroup><col class="w-photo"><col class="w-id"><col class="w-spec"><col class="w-km"><col class="w-price"><col class="w-cost"><col class="w-score"><col class="w-chips"><col class="w-region"><col class="w-links"><col class="w-note"></colgroup>
         <thead><tr>
           <th>사진</th><th>매물번호</th><th class="sortable" data-sort="y">연식 · 등급 <span class="arr"></span></th><th class="r sortable" data-sort="km">주행 <span class="arr"></span></th><th class="r sortable" data-sort="p">판매가 <span class="arr"></span></th><th class="r">초기자금</th><th class="r sortable" data-sort="sc">점수 <span class="arr"></span></th><th>이력 · 옵션</th><th>지역</th><th>링크</th><th>한줄 특징</th>
         </tr></thead>
@@ -546,8 +554,8 @@ function renderRec() {
   const ps = R.map((l) => l.p), ks = R.map((l) => l.km);
   $('#recbody').innerHTML = `
     <div class="rechead" style="--c:${M.color}"><b>${M.name} 추천 ${R.length}대</b><span class="num">가격 ${fmt(Math.min(...ps))} – ${fmt(Math.max(...ps))} (중앙값 ${fmt(median(ps))}) · 주행 ${man(Math.min(...ks))} – ${man(Math.max(...ks))} km · ${Math.min(...R.map((l) => l.y))} – ${Math.max(...R.map((l) => l.y))}년식</span><span>점수 같으면 가격 낮은 차가 위 · 1·2위가 ★</span></div>
-    <div class="tablewrap"><table>
-      <thead><tr><th>순위</th><th>사진</th><th>매물번호</th><th>연식 · 등급</th><th class="r">주행</th><th class="r">판매가</th><th class="r">초기자금</th><th class="r">점수</th><th>이력 · 옵션</th><th>지역</th><th>링크</th><th>한줄 특징</th></tr></thead>
+    <div class="tablewrap"><table class="rec">
+      <colgroup><col class="w-rank"><col class="w-photo"><col class="w-id"><col class="w-spec"><col class="w-km"><col class="w-price"><col class="w-cost"><col class="w-score"><col class="w-chips"><col class="w-region"><col class="w-links"><col class="w-note"></colgroup><thead><tr><th>순위</th><th>사진</th><th>매물번호</th><th>연식 · 등급</th><th class="r">주행</th><th class="r">판매가</th><th class="r">초기자금</th><th class="r">점수</th><th>이력 · 옵션</th><th>지역</th><th>링크</th><th>한줄 특징</th></tr></thead>
       <tbody>${R.map((l) => rowHtml(l, M, `<td class="rank">${l.rr}</td>`)).join('')}</tbody>
     </table></div>`;
 }
@@ -597,7 +605,7 @@ function chips(l) {
     if (l.kbd.totalLoss) out.push('<span class="chip bad">전손·도난·침수</span>');
     if (l.kbd.lien) out.push('<span class="chip warn">압류·저당</span>');
   }
-  for (const a of (l.also || [])) out.push(`<a class="chip also" style="--sc:${SRC[a.source]?.color || 'var(--ink-2)'}" href="${srcUrl(a.source, a.sid)}" target="_blank" rel="noopener" title="같은 차가 ${SRC[a.source]?.label || a.source}에도 올라와 있음 (${fmt(a.mileage)}km)">${SRC[a.source]?.label || a.source}에도 ${fmt(a.price)}만 ↗</a>`);
+  for (const a of (l.also || [])) out.push(`<a class="chip also" style="--sc:${SRC[a.source]?.color || 'var(--ink-2)'}" href="${srcUrl(a.source, a.sid)}" target="_blank" rel="noopener" title="같은 차가 ${SRC[a.source]?.label || a.source}에도 올라와 있음 (${fmt(a.mileage)}km)">${SRC[a.source]?.label || a.source}에도 ${fmt(a.price)}만&nbsp;↗</a>`);
   if (l.pidx != null && l.pidx <= -7) out.push(`<span class="chip ok">동급 대비 ${l.pidx}%</span>`);
   if (l.pidx != null && l.pidx >= 10) out.push(`<span class="chip warn">동급 대비 +${l.pidx}%</span>`);
   if (l.legacy) { if (l.legacy.rent) out.push('<span class="chip warn">11월: 렌트이력</span>'); if (l.legacy.ext) out.push('<span class="chip warn">11월: 외판수리</span>'); }
@@ -615,8 +623,8 @@ function rowHtml(l, M, lead = '') {
   const trim = (l.f.trim || [])[0];
   const S = srcOf(l);
   const links = l.src === 'encar'
-    ? `<a class="lk main" href="${detailUrl(l)}" target="_blank" rel="noopener">엔카 매물 ↗</a><a class="lk" href="${S.insp.replace('ID', l.sid)}" target="_blank" rel="noopener">성능점검 ↗</a><a class="lk" href="${S.rec.replace('ID', l.sid)}" target="_blank" rel="noopener">보험이력 ↗</a>`
-    : `<a class="lk main" href="${detailUrl(l)}" target="_blank" rel="noopener">${S.label} 매물 ↗</a><span class="sub">성능점검·보험이력은 매물 페이지 안에</span>`;
+    ? `<a class="lk main" href="${detailUrl(l)}" target="_blank" rel="noopener">엔카 매물&nbsp;↗</a><a class="lk" href="${S.insp.replace('ID', l.sid)}" target="_blank" rel="noopener">성능점검&nbsp;↗</a><a class="lk" href="${S.rec.replace('ID', l.sid)}" target="_blank" rel="noopener">보험이력&nbsp;↗</a>`
+    : `<a class="lk main" href="${detailUrl(l)}" target="_blank" rel="noopener">${S.label} 매물&nbsp;↗</a><span class="sub">성능점검·보험이력은 매물 페이지 안에</span>`;
   return `<tr class="${l.star ? 'star' : ''} ${l.status !== 'active' ? 'gone' : ''}" style="--c:${M.color};--sc:${S.color}">${lead}
         <td class="c-photo"><a href="${detailUrl(l)}" target="_blank" rel="noopener">${l.photo ? `<img src="${esc(l.photo)}" alt="" loading="lazy">` : ''}</a></td>
         <td class="num nw c-id">${l.star ? '<span class="starmark">★ </span>' : ''}${l.src !== 'encar' ? `<span class="srcmark">${S.label}</span>` : ''}<a href="${detailUrl(l)}" target="_blank" rel="noopener">${esc(l.sid)}</a><span class="sub">${l.first === DATA.runDate ? '이번 회차' : '최초 ' + (l.first || '')}</span></td>
