@@ -125,8 +125,9 @@ button.reset{font:inherit;border:1px solid var(--rule);background:var(--sheet);c
 .tablewrap{overflow-x:auto;border:1px solid var(--rule)}
 /* 칼럼 폭을 비율로 고정해 창 폭이 좁아도 가로 스크롤 없이 칸이 세로로 늘어난다 */
 table{border-collapse:collapse;width:100%;min-width:0;table-layout:fixed;font-size:13.8pt}
-col.w-photo{width:12%} col.w-id{width:10%} col.w-spec{width:11%} col.w-km{width:8%} col.w-price{width:7%} col.w-cost{width:7%} col.w-score{width:5%} col.w-chips{width:15%} col.w-region{width:6%} col.w-links{width:8%} col.w-note{width:11%}
-table.rec col.w-rank{width:4%} table.rec col.w-chips{width:13%} table.rec col.w-note{width:9%}
+/* 2026-12-21 데스크톱 사진 확대: 사진 칸 12%→24% (시트 폭 기준 약 300px). 모바일은 아래 미디어쿼리의 카드 배치가 우선 */
+col.w-photo{width:24%} col.w-id{width:9%} col.w-spec{width:10%} col.w-km{width:7%} col.w-price{width:6%} col.w-cost{width:6%} col.w-score{width:5%} col.w-chips{width:13%} col.w-region{width:5%} col.w-links{width:6%} col.w-note{width:9%}
+table.rec col.w-rank{width:4%} table.rec col.w-chips{width:11%} table.rec col.w-note{width:7%}
 th,td{padding:7px 6px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule-2);word-break:keep-all;overflow-wrap:anywhere}
 thead th{font-weight:600;color:var(--ink-2);background:var(--paper);border-bottom:1px solid var(--rule);white-space:normal;overflow-wrap:normal;vertical-align:bottom;position:sticky;top:0;z-index:1}
 td.r,th.r{text-align:right}
@@ -139,7 +140,7 @@ tr.grp td span{font-weight:400;color:var(--ink-2);margin-left:8px}
 tr.star td:first-child{box-shadow:inset 4px 0 0 var(--c)}
 tr.gone td{opacity:.55;text-decoration:line-through}
 tr.gone td .chips{text-decoration:none}
-td img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--neu-bg);border:1px solid var(--rule-2)}
+td img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--neu-bg);border:1px solid var(--rule-2);border-radius:6px}
 td.c-photo{padding-right:4px}
 a{color:inherit;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
 a:hover{text-decoration-color:currentColor}
