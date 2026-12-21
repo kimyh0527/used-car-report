@@ -163,6 +163,14 @@ a.chip.also:hover{background:var(--sel-bg)}
 tr.more td{text-align:center;padding:6px}
 tr.more button{font:inherit;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);padding:4px 14px;cursor:pointer}
 .sortbar{display:none}
+.viewbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;font-size:13.2pt}
+.viewbar>span{color:var(--ink-2)}
+.viewbar .seg{display:inline-flex;border:1px solid var(--rule)}
+.viewbar .seg button{font:inherit;border:0;background:var(--sheet);color:var(--ink-2);padding:6px 16px;cursor:pointer}
+.viewbar .seg button+button{border-left:1px solid var(--rule)}
+.viewbar .seg button[aria-pressed="true"]{background:var(--ink);color:var(--sheet);font-weight:600}
+.viewbar .hint{color:var(--ink-3);font-size:11.5pt}
+td.c-spec .mdl{display:inline-block;color:var(--c);font-weight:700;margin-right:4px}
 th.sortable{cursor:pointer;user-select:none}
 th.sortable:hover{color:var(--ink)}
 th.sortable .arr{display:inline-block;width:1.1em;color:var(--ink-3)}
@@ -303,7 +311,8 @@ footer{color:var(--ink-2);border-top:1px solid var(--rule);padding-top:12px;font
   </section>
 
   <section aria-labelledby="h-table">
-    <h2 id="h-table">매물 목록 (차종 안에서 정렬 기준 순 · 기본 25대씩 · 연식·주행·판매가·점수 머리글이나 폰에서는 위 정렬 버튼을 누르면 정렬이 바뀝니다)</h2>
+    <h2 id="h-table">매물 목록 (기본 25대씩 · 연식·주행·판매가·점수 머리글이나 폰에서는 정렬 버튼을 누르면 정렬이 바뀝니다)</h2>
+    <div class="viewbar" role="group" aria-label="목록 보기"><span>보기</span><div class="seg"><button data-view="group" aria-pressed="true">차종별</button><button data-view="all" aria-pressed="false">모두</button></div><span class="hint" id="viewhint">차종마다 따로 정렬합니다</span></div>
     <div class="sortbar" role="group" aria-label="정렬"><span>정렬</span><button class="sortable" data-sort="y">연식 <span class="arr"></span></button><button class="sortable" data-sort="km">주행 <span class="arr"></span></button><button class="sortable" data-sort="p">판매가 <span class="arr"></span></button><button class="sortable" data-sort="sc">점수 <span class="arr"></span></button></div>
     <div class="tablewrap">
       <table>
@@ -340,6 +349,7 @@ const freshState = () => ({
   maxPrice: DATA.filters.maxPrice, maxKm: DATA.filters.maxMileage, minYear: DATA.filters.minYear,
   acc: 'all', sell: 'all', region: '', sort: { key: 'sc', dir: -1 }, q: '', delta: '', expanded: new Set(), autoHidden: new Set(),
   recOpen: null, // 추천 섹션에서 열어 둔 차종
+  view: 'group', // 매물 목록 보기: group 차종별 · all 선택한 차종을 한 표로 정렬 (2026-12-21)
 });
 let state = freshState();
 const changeSets = {
@@ -507,7 +517,7 @@ function renderSelected(L) {
   if (hidden.length) h += `<span class="hidden-note">숨긴 차종: ${hidden.map((m) => m.short).join(', ')} — 같이 보려면 위 "차종" 칸에서 다시 체크</span>`;
   $('#fsel').innerHTML = h;
   $('#fsel').querySelectorAll('.tag button').forEach((b) => b.onclick = () => { const t = tags[+b.dataset.i]; state.sel[t.mk][t.fk].delete(t.v); renderAll(); });
-  $('#f-reset').onclick = () => { const recOpen = state.recOpen; state = freshState(); state.recOpen = recOpen; renderAll(); };
+  $('#f-reset').onclick = () => { const { recOpen, view } = state; state = freshState(); state.recOpen = recOpen; state.view = view; renderAll(); };
 }
 
 // ── 요약 카드 ─────────────────────────────────────
@@ -625,7 +635,7 @@ function chips(l) {
   }
   return out.join('');
 }
-function rowHtml(l, M, lead = '') {
+function rowHtml(l, M, lead = '', showModel = false) {
   const sc = l.sc >= 90 ? 's-hi' : l.sc >= 75 ? 's-mid' : 's-lo';
   const ded = (l.ded || []).map((d) => `${d[0]} ${d[1] > 0 ? '+' : ''}${d[1]}`).join('\n') || '감점 없음';
   const ym = l.ym ? `${l.ym.slice(0, 4)}.${l.ym.slice(4)}` : '';
@@ -637,7 +647,7 @@ function rowHtml(l, M, lead = '') {
   return `<tr class="${l.star ? 'star' : ''} ${l.status !== 'active' ? 'gone' : ''}" style="--c:${M.color};--sc:${S.color}">${lead}
         <td class="c-photo"><a href="${detailUrl(l)}" target="_blank" rel="noopener">${l.photo ? `<img src="${esc(l.photo)}" alt="" loading="lazy">` : ''}</a></td>
         <td class="num nw c-id">${l.star ? '<span class="starmark">★ </span>' : ''}${l.src !== 'encar' ? `<span class="srcmark">${S.label}</span>` : ''}<a href="${detailUrl(l)}" target="_blank" rel="noopener">${esc(l.sid)}</a><span class="sub">${l.first === DATA.runDate ? '이번 회차' : '최초 ' + (l.first || '')}</span></td>
-        <td class="nw c-spec"><span class="num">${l.y}</span>식${trim && l.mk !== 'koleos' ? ' · <b>' + esc(trim) + '</b>' : ''} <span class="sub">${esc(l.model)} ${esc(l.badge)} · 등록 ${ym}</span></td>
+        <td class="nw c-spec">${showModel ? `<span class="mdl">${M.short}</span>` : ''}<span class="num">${l.y}</span>식${trim && l.mk !== 'koleos' ? ' · <b>' + esc(trim) + '</b>' : ''} <span class="sub">${esc(l.model)} ${esc(l.badge)} · 등록 ${ym}</span></td>
         <td class="r num nw c-km" data-label="주행">${fmt(l.km)}<span class="sub">연 ${l.kpy}만</span></td>
         <td class="r num nw c-price" data-label="판매가">${fmt(l.p)}${(l.ph || []).length > 1 ? `<span class="sub">최초 ${fmt(l.ph[0].price)}</span>` : ''}</td>
         <td class="r num nw c-cost" data-label="초기자금">${fmt(l.cost)}</td>
@@ -652,7 +662,20 @@ function rowHtml(l, M, lead = '') {
 function renderTable(L) {
   const srt = sorter();
   let h = '';
-  for (const M of DATA.models) {
+  document.querySelectorAll('.viewbar [data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
+  $('#viewhint').textContent = state.view === 'all' ? '선택한 차종을 한 표에 섞어 정렬합니다' : '차종마다 따로 정렬합니다';
+  if (state.view === 'all') {
+    const sel = DATA.models.filter((M) => state.models.has(M.key));
+    const G = L.slice().sort(srt);
+    const counts = sel.map((M) => `${M.short} ${G.filter((l) => l.mk === M.key).length}대`).join(' · ');
+    h += `<tr class="grp" style="--c:var(--ink)"><td colspan="11">선택한 차종 모두<span>${counts || '선택된 차종 없음'} · 총 ${G.length}대</span></td></tr>`;
+    if (!G.length) h += '<tr><td colspan="11" class="empty">현재 조건에 해당 매물 없음</td></tr>';
+    else {
+      const limit = state.expanded.has('__all') ? G.length : DATA.rowsPerModel * Math.max(1, sel.length);
+      G.slice(0, limit).forEach((l) => { h += rowHtml(l, MODEL[l.mk], '', true); });
+      if (G.length > limit) h += `<tr class="more"><td colspan="11"><button data-m="__all">${G.length - limit}대 더 보기</button></td></tr>`;
+    }
+  } else for (const M of DATA.models) {
     if (!state.models.has(M.key)) continue;
     const G = L.filter((l) => l.mk === M.key).sort(srt);
     h += `<tr class="grp" style="--c:${M.color}"><td colspan="11">${M.name}<span>${M.trim} · ${G.length}대</span></td></tr>`;
@@ -683,6 +706,7 @@ function renderAll() {
 }
 
 document.querySelectorAll('th.sortable, .sortbar .sortable').forEach((th) => th.onclick = () => setSort(th.dataset.sort));
+document.querySelectorAll('.viewbar [data-view]').forEach((b) => b.onclick = () => { state.view = b.dataset.view; renderAll(); });
 renderAll();
 </script>
 </body>
